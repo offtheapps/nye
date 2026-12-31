@@ -641,6 +641,7 @@ function showPick(code) {
     ${q.opts.map((o, i) => `<button class="opt" onclick="lockPick('${code}',${i})">${esc(o)}</button>`).join('')}
     <button class="btn alt small" style="margin-top:22px" onclick="cancelMeet('${code}')">Cancel meeting</button>`;
 }
+function tapReady(code) { const m = me.answers.meets[code]; if (m.readyAt) return; m.readyAt = Date.now(); persist(); }
 function lockPick(code, i) {
   const m = me.answers.meets[code];
   if (m.pick !== null) return;
@@ -662,15 +663,17 @@ function showTalk(code) {
     <div class="tag">Locked in</div>
     <h2>Now talk to ${esc(m.name)}</h2>
     <p>Question: <b style="color:var(--text)">${esc(q.q)}</b><br>Figure out what they picked. Your answer: <b style="color:var(--gold)">${esc(q.opts[m.pick])}</b></p>
-    <div class="card center" style="margin-top:14px"><div class="small-q">Time to talk</div><div class="bigcode" id="timer" style="font-size:46px;letter-spacing:.06em;padding-left:0">--:--</div><p>Your guess unlocks when the timer ends.</p></div>
+    <div class="card center" style="margin-top:14px"><div class="small-q">Time to talk</div><div class="bigcode" id="timer" style="font-size:46px;letter-spacing:.06em;padding-left:0">--:--</div><p>The timer starts when you both tap Ready. Your guess unlocks when it ends.</p><button class="btn" id="readybtn" onclick="tapReady('${code}')">Ready</button></div>
     <div class="status" id="pstatus">Checking whether ${esc(m.name)} has joined the meeting…</div>
     <button class="btn" id="guessbtn" disabled onclick="showGuess('${code}')">Make my guess</button>
     <p class="center" style="margin-top:10px">Not seeing ${esc(m.name)} in? Tell them to tap <b>Meet someone</b> and enter <b style="color:var(--gold)">${esc(me.code)}</b>.</p>
     <button class="btn alt small" style="margin-top:22px" onclick="cancelMeet('${code}')">Cancel meeting</button>`;
   const tick = () => {
-    const left = Math.ceil((m.pickAt + GUESS_WAIT_MS - Date.now()) / 1000);
     const b = document.getElementById('guessbtn'); if (!b) return;
     const t = document.getElementById('timer');
+    const rb = document.getElementById('readybtn'); if (rb) rb.style.display = m.readyAt ? 'none' : '';
+    if (!m.startAt) { if (t) t.textContent = '--:--'; b.disabled = true; b.textContent = m.readyAt ? 'Waiting for ' + m.name + ' to tap Ready' : 'Tap Ready to start the timer'; return; }
+    const left = Math.ceil((m.startAt + GUESS_WAIT_MS - Date.now()) / 1000);
     if (left > 0) { if (t) t.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); b.disabled = true; b.textContent = 'Guess unlocks when the timer ends'; }
     else { if (t) t.textContent = "Time's up!"; b.disabled = false; b.textContent = 'Make my guess'; }
   };
@@ -679,6 +682,7 @@ function showTalk(code) {
     const { data } = await fetchRow(m.pid);
     const el = document.getElementById('pstatus'); if (!el) return;
     const theirs = data && data.answers && data.answers.meets && data.answers.meets[me.code];
+    if (!m.startAt && m.readyAt && theirs && typeof theirs.readyAt === 'number') { m.startAt = Math.max(m.readyAt, theirs.readyAt); persist(); } // timer starts once both tapped Ready
     if (theirs && theirs.pick !== null && theirs.pick !== undefined) { el.className = 'status ok'; el.textContent = `✓ ${m.name} is in and locked their answer`; }
     else if (theirs) { el.className = 'status'; el.textContent = `${m.name} joined — waiting for them to pick`; }
     else { el.className = 'status'; el.textContent = `Waiting for ${m.name} to enter your code…`; }
