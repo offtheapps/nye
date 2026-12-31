@@ -69,6 +69,10 @@
   .pill { font-size: 13px; font-weight: 700; color: var(--muted, #aab); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .chip { border: 1.5px solid rgba(255,255,255,.22); background: transparent; color: inherit; border-radius: 999px; padding: 8px 13px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .chip.nm { border-color: var(--good); color: var(--good); }
+  .chip.nm.on { background: var(--good); border-color: var(--good); color: #0d1f17; }
+  .chip.an { border-color: #8a8f9c; color: #aab0bd; }
+  .chip.an.on { background: #8a8f9c; border-color: #8a8f9c; color: #14172a; }
   .chip.on { background: var(--gold, #f5c451); border-color: var(--gold, #f5c451); color: #14172a; }
   .status { font-size: 14px; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--card2); color: var(--muted); }
   .status.ok { color: var(--good); }
@@ -455,8 +459,8 @@ function awardsCards(data, big) { // three separate cards, one winner each
 function voteBox(code) { // who sees your name + the 10 hashtags
   const m = me.answers.meets[code], anon = !!m.anon;
   return `<p>Pick up to 3 for ${esc(m.name)}. They see their votes at midnight.</p>
-    <div class="chips" id="anonrow"><button class="chip ${anon ? '' : 'on'}" data-anon="0" onclick="setAnon('${code}', false)">Show my name</button><button class="chip ${anon ? 'on' : ''}" data-anon="1" onclick="setAnon('${code}', true)">Stay anonymous</button></div>
-    <div class="chips">${tagChips(code)}</div>`;
+    <div class="chips" id="anonrow" style="margin-bottom:22px"><button class="chip nm ${anon ? '' : 'on'}" data-anon="0" onclick="setAnon('${code}', false)">Show my name</button><button class="chip an ${anon ? 'on' : ''}" data-anon="1" onclick="setAnon('${code}', true)">Stay anonymous</button></div>
+    <div class="chips" style="margin-top:0">${tagChips(code)}</div>`;
 }
 function setAnon(code, val) {
   const m = me.answers.meets[code]; if (!m) return;
