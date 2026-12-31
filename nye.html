@@ -94,6 +94,7 @@
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<a id="hostlink" href="#host" onclick="showAdminLogin();return false;" style="display:block;text-align:center;padding:18px 0 28px;font-size:13px;color:var(--muted,#8a8f9c);text-decoration:underline;opacity:.7">Host</a>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -937,6 +938,7 @@ async function boot() {
   if (location.hash === '#host') return showAdminLogin();
   resume();
 }
+window.addEventListener('hashchange',()=>{ if(location.hash==='#host') showAdminLogin(); });
 setInterval(checkMilestones, 1500); // pops a banner when tags (midnight) and awards (12:30) open
 boot();
 </script>
