@@ -527,7 +527,7 @@ function showHome() {
     else if (m.mutual) act = `<span class="pill">${m.mutualKind === 'friend' ? 'Friends' : 'Matched'}</span><button class="btn alt small" style="width:auto;margin:0;padding:8px 12px" onclick="showReveal('${c}')">${m.theirDone ? 'Contact' : !m.sharedDone ? 'Share contact' : 'Waiting for contact'}</button>`;
     else if (m.like === true) act = `<span class="pill">${m.kind === 'friend' ? 'Friended' : 'Liked'}, waiting for them</span>`;
     else if (m.like === false) act = `<span class="pill">Passed</span><button class="btn alt small" style="width:auto;margin:0;padding:8px 12px" onclick="undoPass('${c}', 'home')">Undo</button>`;
-    else if (m.result === 'void') act = '';
+    else if (m.result === 'void') act = `<button class="btn alt small" style="width:auto;margin:0;padding:8px 14px" onclick="retryMeet('${c}')">Undo skip</button>`;
     else act = `<button class="btn alt small" style="width:auto;margin:0;padding:8px 12px" onclick="setLike('${c}', true, 'home', 'like')">Like</button><button class="btn alt small" style="width:auto;margin:0;padding:8px 12px" onclick="setLike('${c}', true, 'home', 'friend')">Friend</button>`;
     const vote = (m.done && (m.result === 'right' || m.result === 'wrong')) ? `<button class="btn alt small" style="width:auto;margin:0;padding:8px 12px" onclick="showVote('${c}')">${(m.tags || []).length ? 'Voted' : 'Vote'}</button>` : '';
     const acts = `<span class="pill" style="color:inherit;opacity:.85">${outcome}</span>` + act + vote;
@@ -607,6 +607,7 @@ async function startMeet() {
   if (code === me.code) return toast("That's your own code", 'error');
   const existing = me.answers.meets[code];
   if (existing && !existing.done) return continueMeet(code);
+  if (existing && existing.done && existing.result === 'void') return retryMeet(code);
   if (existing && existing.done) return toast("You've already played " + existing.name, 'error');
   const btn = document.getElementById('gobtn'); btn.disabled = true; btn.textContent = 'Looking…';
   const all = await fetchPlayers();
@@ -724,6 +725,11 @@ function showWaitReveal(code) {
     showReveal(code);
   };
   check(); pollT = setInterval(check, 2500);
+}
+function retryMeet(code) { // undo a skip: back to waiting for their answer, with your pick and guess kept
+  const m = me.answers.meets[code];
+  m.result = null; m.done = false;
+  persist(); continueMeet(code);
 }
 function voidMeet(code) {
   const m = me.answers.meets[code];
