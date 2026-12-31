@@ -359,7 +359,7 @@ function showJoin(banner) {
       <h2>What's your name?</h2>
       <input type="text" id="name" maxlength="24" placeholder="First name" autocomplete="off">
       <h2 style="margin-top:6px">Last 4 digits of your phone</h2>
-      <p>Just the last 4. It's your meeting code, and with your name it gets you back in if your phone reloads. Your full number is only asked if you and someone both like each other.</p>
+      <p>Just the last 4. It's your meeting code, and with your name it gets you back in if your phone reloads. Your full number is only asked if you and someone both pick Date.</p>
       <input type="text" id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1234" autocomplete="off">
       ${identityBlock('', null, '')}
       <button class="btn" id="joinbtn" onclick="doJoin()">Let's go</button>
@@ -525,10 +525,10 @@ function showHome() {
     let act = '';
     if (!m.done) act = `<button class="btn alt small" style="width:auto;margin:0;padding:8px 14px" onclick="continueMeet('${c}')">Resume</button>`;
     else if (m.mutual) act = `<span class="pill">${m.mutualKind === 'friend' ? 'Friends' : 'Matched'}</span><button class="btn alt small" style="width:auto;margin:0;padding:8px 12px" onclick="showReveal('${c}')">${m.theirDone ? 'Contact' : !m.sharedDone ? 'Share contact' : 'Waiting for contact'}</button>`;
-    else if (m.like === true) act = `<span class="pill">${m.kind === 'friend' ? 'Friended' : 'Liked'}, waiting for them</span>`;
+    else if (m.like === true) act = `<span class="pill">${m.kind === 'friend' ? 'Friended' : 'Date'}, waiting for them</span>`;
     else if (m.like === false) act = `<span class="pill">Passed</span><button class="btn alt small" style="width:auto;margin:0;padding:8px 12px" onclick="undoPass('${c}', 'home')">Undo</button>`;
     else if (m.result === 'void') act = `<button class="btn alt small" style="width:auto;margin:0;padding:8px 14px" onclick="retryMeet('${c}')">Undo skip</button>`;
-    else act = `<button class="btn alt small" style="width:auto;margin:0;padding:8px 12px" onclick="setLike('${c}', true, 'home', 'like')">Like</button><button class="btn alt small" style="width:auto;margin:0;padding:8px 12px" onclick="setLike('${c}', true, 'home', 'friend')">Friend</button>`;
+    else act = `<button class="btn alt small" style="width:auto;margin:0;padding:8px 12px" onclick="setLike('${c}', true, 'home', 'like')">Date</button><button class="btn alt small" style="width:auto;margin:0;padding:8px 12px" onclick="setLike('${c}', true, 'home', 'friend')">Friend</button>`;
     const vote = (m.done && (m.result === 'right' || m.result === 'wrong')) ? `<button class="btn alt small" style="width:auto;margin:0;padding:8px 12px" onclick="showVote('${c}')">${(m.tags || []).length ? 'Voted' : 'Vote'}</button>` : '';
     const acts = `<span class="pill" style="color:inherit;opacity:.85">${outcome}</span>` + act + vote;
     return `<div class="row" style="flex-wrap:wrap">${avatar(m.photo, m.name, 34)}<div class="rname">${esc(m.name)}</div><div style="flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">${acts}</div></div>`;
@@ -781,7 +781,7 @@ function likeUI(code, from) {
   if (m.like === true) return `<p>${m.kind === 'friend' ? '🤝 Sent. If' : '❤️ Sent. If'} ${esc(m.name)} picks you back, you'll both see it here.</p>`;
   if (m.like === false) return `<p>Passed. ${esc(m.name)} won't know.</p><div class="link" onclick="undoPass('${code}', '${from}')">Undo</div>`;
   return `<p>How did it go with ${esc(m.name)}? It only shows if you both pick one.</p>
-    <button class="btn" onclick="setLike('${code}', true, '${from}', 'like')">Like</button>
+    <button class="btn" onclick="setLike('${code}', true, '${from}', 'like')">Date</button>
     <button class="btn" onclick="setLike('${code}', true, '${from}', 'friend')">Friend</button>
     <button class="btn alt" onclick="setLike('${code}', false, '${from}')">Pass</button>`;
 }
