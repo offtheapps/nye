@@ -487,14 +487,13 @@ async function loadMyTags() {
   if (!tagsOpen()) { box.innerHTML = '<p>Votes from the people you met appear here at midnight.</p>'; return; }
   const { data, error } = await fetchPlayers();
   if (error) return;
-  const count = {}, who = {};
+  const by = []; // one group per voter: their name (or Anonymous) and the hashtags they gave me
   data.forEach(r => Object.values((r.answers && r.answers.meets) || {}).forEach(m => {
-    if (m && m.pid === me.id && Array.isArray(m.tags)) m.tags.forEach(t => { if (TAG_LIST.includes(t)) { count[t] = (count[t] || 0) + 1; (who[t] = who[t] || []).push(m.anon ? null : r.name); } });
+    if (m && m.pid === me.id && Array.isArray(m.tags)) { const ts = m.tags.filter(t => TAG_LIST.includes(t)); if (ts.length) by.push({ name: m.anon ? '' : r.name, tags: ts }); }
   }));
   const el = document.getElementById('tagbox'); if (!el) return; box.dataset.shown = '1';
-  const rows = Object.entries(count).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  const from = t => { const named = who[t].filter(Boolean).sort((x, y) => x.localeCompare(y)), anon = who[t].length - named.length; return [...named.map(esc), ...(anon ? [anon + ' anonymous'] : [])].join(', '); };
-  el.innerHTML = rows.length ? rows.map(([t, n]) => `<div style="margin-top:10px"><span class="chip on" style="cursor:default">#${t}${n > 1 ? ' ×' + n : ''}</span><div class="pill" style="margin-top:4px">from ${from(t)}</div></div>`).join('') : '<p>No votes this time. Come to the next one.</p>';
+  by.sort((x, y) => (!x.name - !y.name) || String(x.name).localeCompare(String(y.name)));
+  el.innerHTML = by.length ? by.map(g => `<div style="margin-top:14px"><div style="font-weight:800;font-size:17px">${g.name ? esc(g.name) : 'Anonymous'}</div>${g.tags.map(t => `<div style="margin-top:6px"><span class="chip on" style="cursor:default">#${t}</span></div>`).join('')}</div>`).join('') : '<p>No votes this time. Come to the next one.</p>';
 }
 function notifyBar(msg, key, go) {
   let bar = document.getElementById('nbar');
